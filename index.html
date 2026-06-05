@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CVC Bubble Game</title>
+
+<style>
+html,body{
+margin:0;
+width:100%;
+height:100%;
+overflow:hidden;
+font-family:Arial,sans-serif;
+background:transparent;
+}
+
+#game{
+position:relative;
+width:100%;
+height:100vh;
+overflow:hidden;
+background:transparent;
+}
+
+.bubble{
+position:absolute;
+cursor:pointer;
+background-image:url('https://i.ibb.co/v6hG9WGL/httpsmiro-comappboardu-Xj-VHJ1-Ui-Es-share-link-id-288831986036.png');
+background-size:contain;
+background-repeat:no-repeat;
+background-position:center;
+transition:transform .3s,opacity .3s;
+}
+
+.bubble:hover{transform:scale(1.1);}
+
+#wordBox{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+padding:25px 40px;
+border-radius:20px;
+font-size:42px;
+font-weight:bold;
+display:none;
+z-index:1000;
+box-shadow:0 0 20px rgba(0,0,0,.2);
+}
+
+#win{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+background:white;
+padding:30px;
+border-radius:20px;
+display:none;
+text-align:center;
+z-index:2000;
+}
+
+button{padding:12px 20px;font-size:18px;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<div id="game">
+<div id="wordBox"></div>
+<div id="win">
+<h1>🎉 You Win!</h1>
+<button onclick="restartGame()">Start Again</button>
+</div>
+</div>
+
+<script>
+const words=["cat","fan","cab","lab","pen","map","hat","jam","bed","red","bag","tag","ten","den","dad","bad","tap","gap","fed","led","ham","ram","bat","rag","sat"];
+
+const game=document.getElementById("game");
+const wordBox=document.getElementById("wordBox");
+const win=document.getElementById("win");
+
+let bubbles=[];
+
+function createBubbles(){
+bubbles=[];
+for(let i=0;i<25;i++){
+const bubble=document.createElement("div");
+bubble.className="bubble";
+
+const size=110;
+bubble.style.width=size+"px";
+bubble.style.height=size+"px";
+
+bubble.x=Math.random()*(window.innerWidth-size);
+bubble.y=Math.random()*(window.innerHeight-size);
+
+bubble.vx=(Math.random()-0.5)*3;
+bubble.vy=(Math.random()-0.5)*3;
+
+bubble.style.left=bubble.x+"px";
+bubble.style.top=bubble.y+"px";
+
+bubble.onclick=()=>popBubble(bubble);
+
+game.appendChild(bubble);
+bubbles.push(bubble);
+}
+}
+
+function popBubble(bubble){
+bubble.style.opacity="0";
+bubble.style.transform="scale(0)";
+
+setTimeout(()=>{
+bubble.remove();
+bubbles=bubbles.filter(b=>b!==bubble);
+
+wordBox.innerText=words[Math.floor(Math.random()*words.length)];
+wordBox.style.display="block";
+wordBox.onclick=()=>wordBox.style.display="none";
+
+if(bubbles.length===0) showWin();
+},300);
+}
+
+function animate(){
+bubbles.forEach(b=>{
+b.x+=b.vx;
+b.y+=b.vy;
+
+if(b.x<=0 || b.x>=window.innerWidth-110) b.vx*=-1;
+if(b.y<=0 || b.y>=window.innerHeight-110) b.vy*=-1;
+
+b.style.left=b.x+"px";
+b.style.top=b.y+"px";
+});
+requestAnimationFrame(animate);
+}
+
+function showWin(){win.style.display="block";}
+
+function restartGame(){
+document.querySelectorAll(".bubble").forEach(b=>b.remove());
+win.style.display="none";
+wordBox.style.display="none";
+createBubbles();
+}
+
+createBubbles();
+animate();
+</script>
+
+</body>
+</html>
